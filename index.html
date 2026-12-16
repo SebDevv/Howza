@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Howza</title>
+<meta name="claude:search" content="Howza is a how-to guide web app: search for a task such as fixing a dripping tap or painting a room, then follow a step-by-step guide. Each guide has a tick-off checklist of steps and an inventory of tools and materials to gather. Visitors sign up with an emailed 6-digit code and log in; a profile page tracks guides completed, saved and in progress. A theme menu switches light, dark or device setting. Deep green and lime design with a house-and-tools logo, like a DIY tutorial site.">
+<script>try{const t=localStorage.getItem("howza.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="icon" href="assets/logo-icon.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#07140d);--ink:light-dark(#0c2418,#e6f2e9);--soft:light-dark(#4a6455,#9fb8a8);
+--surf:light-dark(#f2f8f2,#0f2218);--line:light-dark(#d9e7dc,#1f3a2b);
+--deep:#063d25;--green:#13693c;--mid:light-dark(#1f7a3f,#5cbf6e);--lime:#76d13b;--limeInk:#0a2a14}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.brand,button,.pill{font-family:Nunito,"Nunito Sans",system-ui,sans-serif}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 14px;font-weight:900;letter-spacing:-.01em}
+h2{font-size:24px;line-height:1.15;margin:0 0 14px;font-weight:800}
+h3{font-size:18px;line-height:1.25;margin:0;font-weight:800}
+a{color:inherit}
+html{scroll-padding-top:80px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
+button{cursor:pointer;font:inherit;font-weight:800}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid transparent;background:var(--lime);color:var(--limeInk);display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-family:Nunito,sans-serif;font-weight:800}
+.btn.ghost{background:transparent;border-color:currentColor;color:inherit}
+.btn.quiet{background:var(--surf);color:var(--ink);border-color:var(--line)}
+.btn svg{width:18px;height:18px}
+
+/* header */
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:16px;height:68px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:900;font-size:26px;color:light-dark(var(--deep),#e6f2e9)}
+.brand img{width:44px;height:44px;border-radius:12px;background:#fff}
+header form{flex:1;max-width:420px;margin-left:auto}
+header input{width:100%;height:44px;border-radius:999px;border:1px solid var(--line);background:var(--surf);color:var(--ink);padding:0 18px;font:16px "Nunito Sans",sans-serif}
+nav{display:flex;gap:4px}
+nav a{min-height:44px;display:flex;align-items:center;gap:8px;padding:0 14px;border-radius:999px;text-decoration:none;font-family:Nunito,sans-serif;font-weight:800;color:var(--soft)}
+nav a[aria-current=page]{background:var(--surf);color:var(--ink)}
+.av{width:30px;height:30px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:900}
+@media(max-width:720px){header form{display:none}nav{margin-left:auto}.navlbl{display:none}}
+
+/* hero */
+.hero{background:var(--deep);color:#eaf6ec;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-120px;bottom:-160px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,#1f8a45 0,transparent 70%);opacity:.6}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px;align-items:center;padding-block:clamp(36px,6vw,72px);position:relative;z-index:1}
+.hero p.lead{font-size:18px;color:#b9dcc2;margin:0 0 24px;max-width:36em}
+.big{display:flex;gap:8px;background:#fff;border-radius:999px;padding:6px;max-width:620px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.big input{flex:1;border:0;background:transparent;font:17px "Nunito Sans",sans-serif;color:#0c2418;padding:0 16px;min-height:48px;outline:0}
+.big:focus-within{outline:3px solid var(--lime)}
+.big .btn{min-height:48px}
+.pop{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;align-items:center;color:#b9dcc2;font-size:14px}
+.pop button{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid #2f7a4d;background:transparent;color:#eaf6ec;font-weight:700;font-size:14px}
+.pop button:hover{background:#0e5232}
+.badge{justify-self:center;background:#fff;border-radius:40px;padding:22px;width:min(100%,360px);aspect-ratio:1;box-shadow:0 30px 60px rgba(0,0,0,.3);transform:rotate(-3deg)}
+.badge img{width:100%;height:100%;object-fit:contain}
+@media(max-width:820px){.hero .wrap{grid-template-columns:1fr}.badge{display:none}}
+
+/* category chips */
+.cats{display:flex;gap:8px;overflow-x:auto;padding:22px 0 6px;scrollbar-width:none}
+.cats button{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);display:flex;align-items:center;gap:8px;font-weight:700}
+.cats button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.cats svg{width:18px;height:18px}
+.reshead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin:22px 0 14px}
+.reshead p{margin:0;color:var(--soft)}
+
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:18px;padding-bottom:48px}
+.card{position:relative;border:1px solid var(--line);border-radius:22px;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(6,61,37,.12)}
+.card .top{height:118px;display:flex;align-items:flex-end;justify-content:space-between;padding:16px;color:#fff}
+.card .top svg.ic{width:54px;height:54px;opacity:.95}
+.card .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card .body p{margin:0;color:var(--soft);font-size:15px}
+.card a.cover{text-decoration:none;color:inherit}
+.card a.cover::after{content:"";position:absolute;inset:0}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--soft);margin-top:auto;padding-top:6px}
+.meta span{display:inline-flex;align-items:center;gap:5px}
+.meta svg{width:15px;height:15px}
+.save{position:relative;z-index:1;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;display:grid;place-items:center}
+.save svg{width:20px;height:20px}
+.save[aria-pressed=true] svg{fill:currentColor}
+.done-tag{position:absolute;top:14px;left:14px;background:var(--lime);color:var(--limeInk);font:800 13px Nunito,sans-serif;padding:4px 10px;border-radius:999px;display:flex;gap:4px;align-items:center}
+.done-tag svg{width:14px;height:14px}
+.bar{height:8px;border-radius:9px;background:var(--surf);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--lime);border-radius:9px;transition:width .3s}
+.dots{display:inline-flex;gap:3px}.dots b{width:7px;height:7px;border-radius:50%;background:var(--line)}.dots b.on{background:var(--mid)}
+.empty{border:2px dashed var(--line);border-radius:22px;padding:36px;text-align:center;color:var(--soft);grid-column:1/-1}
+.empty h3{color:var(--ink);margin-bottom:6px}
+
+/* guide page */
+.ghead{color:#fff}
+.ghead .wrap{padding-block:28px 34px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
+.back{display:inline-flex;align-items:center;gap:6px;color:#e3f4e7;text-decoration:none;font-weight:700;margin-bottom:18px;min-height:44px}
+.back svg{width:18px;height:18px}
+.ghead p.sum{font-size:18px;max-width:44em;margin:0 0 18px;color:#e3f4e7}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);padding:6px 12px;border-radius:999px;font-weight:700;font-size:14px}
+.pill svg{width:16px;height:16px}
+.gact{display:flex;flex-wrap:wrap;gap:10px}
+.ghead .btn.ghost{color:#fff}
+.ghead .gicon{width:110px;height:110px;opacity:.9}
+@media(max-width:720px){.ghead .wrap{grid-template-columns:1fr}.ghead .gicon{display:none}}
+.prog{background:var(--surf);border-bottom:1px solid var(--line)}
+.prog .wrap{display:flex;align-items:center;gap:18px;padding-block:16px;flex-wrap:wrap}
+.prog .bar{flex:1;height:12px;min-width:160px;background:var(--line)}
+.prog strong{font-family:Nunito,sans-serif;font-size:20px}
+.layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:32px;padding-block:32px 56px;align-items:start}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.inv{order:-1}}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.step{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;padding:18px;border:1px solid var(--line);border-radius:18px;background:var(--bg);transition:background .2s}
+.step.on{background:var(--surf)}
+.step.on h3{text-decoration:line-through;text-decoration-color:var(--mid);color:var(--soft)}
+.step p{margin:6px 0 0;color:var(--soft)}
+.tip{margin-top:10px;padding:10px 14px;border-radius:12px;background:light-dark(#eef9e4,#14301d);color:var(--ink);font-size:15px}
+.tip b{color:var(--mid)}
+.tick{appearance:none;width:32px;height:32px;margin:0;border-radius:10px;border:2px solid var(--mid);display:grid;place-items:center;cursor:pointer;background:var(--bg)}
+.tick::after{content:"";width:9px;height:16px;border:solid var(--limeInk);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-2px) scale(0);transition:transform .15s}
+.tick:checked{background:var(--lime);border-color:var(--lime)}
+.tick:checked::after{transform:rotate(45deg) translate(-1px,-2px) scale(1)}
+.step label{cursor:pointer}
+.num{font:800 13px Nunito,sans-serif;color:var(--mid)}
+.inv{position:sticky;top:88px;border-radius:22px;background:var(--surf);padding:22px;border:1px solid var(--line)}
+@media(max-width:900px){.inv{position:static}}
+.inv ul{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:4px}
+.inv li label{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 8px;border-radius:12px;cursor:pointer}
+.inv li label:hover{background:var(--bg)}
+.inv .tick{width:26px;height:26px;border-radius:8px;flex:none}
+.inv .tick::after{width:7px;height:13px}
+.inv li.on .nm{text-decoration:line-through;color:var(--soft)}
+.nm{flex:1}
+.nm small{display:block;color:var(--soft);font-size:13px}
+.kind{font:700 12px Nunito,sans-serif;padding:3px 9px;border-radius:999px;background:var(--bg);color:var(--soft);border:1px solid var(--line)}
+.invhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.invhead span{color:var(--soft);font-weight:700}
+.safety{margin-top:16px;padding:14px;border-radius:14px;border:1px solid light-dark(#f0c96b,#6b5520);background:light-dark(#fff8e4,#2a2312);font-size:15px}
+.celebrate{display:none;margin-bottom:18px;border-radius:20px;padding:20px 22px;background:var(--lime);color:var(--limeInk);align-items:center;gap:16px;flex-wrap:wrap}
+.celebrate.show{display:flex}
+.celebrate h3{font-size:22px}
+.celebrate p{margin:2px 0 0}
+.celebrate .btn{background:var(--limeInk);color:#fff;margin-left:auto}
+.note{font-size:13px;color:var(--soft);margin:18px 0 0}
+
+/* profile */
+.phead{background:var(--deep);color:#eaf6ec}
+.phead .wrap{padding-block:36px 56px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:24px;align-items:center}
+.bigav{width:96px;height:96px;border-radius:50%;background:var(--lime);color:var(--limeInk);display:grid;place-items:center;font:900 38px Nunito,sans-serif}
+.nameIn{font:900 clamp(28px,4vw,42px)/1.1 Nunito,sans-serif;color:#fff;background:transparent;border:0;border-bottom:2px dashed #2f7a4d;padding:2px 0;width:100%;max-width:520px}
+.nameIn:focus{outline:0;border-bottom-color:var(--lime)}
+.phead p{margin:6px 0 0;color:#b9dcc2}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:-28px;position:relative}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:18px 20px;box-shadow:0 10px 30px rgba(6,61,37,.08)}
+.stat b{display:block;font:900 40px/1 Nunito,sans-serif;color:var(--mid)}
+.stat span{color:var(--soft);font-weight:600}
+@media(max-width:720px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.phead .wrap{grid-template-columns:1fr}}
+.tabs{display:flex;gap:6px;margin:32px 0 20px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{min-height:48px;padding:0 16px;border:0;background:none;color:var(--soft);border-bottom:3px solid transparent;margin-bottom:-1px;flex:none;font-size:16px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--lime)}
+.tabs button span{font-size:13px;background:var(--surf);padding:2px 8px;border-radius:999px;margin-left:4px}
+.when{font-size:13px;color:var(--soft)}
+footer{border-top:1px solid var(--line);background:var(--surf);color:var(--soft);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding-block:22px}
+footer img{width:28px;height:28px;border-radius:8px;background:#fff;vertical-align:middle;margin-right:8px}
+.hbtn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surf);color:var(--ink);display:grid;place-items:center;padding:0}
+.hbtn svg{width:20px;height:20px}
+.menuwrap{position:relative}
+.menu{position:absolute;right:0;top:52px;min-width:210px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 16px 40px rgba(0,0,0,.18);display:none;z-index:6}
+.menu.open{display:block}
+.menu button,.menu a{width:100%;min-height:44px;display:flex;align-items:center;gap:10px;padding:0 12px;border:0;border-radius:10px;background:none;color:var(--ink);text-decoration:none;font:700 15px Nunito,sans-serif}
+.menu button:hover,.menu a:hover,.menu [aria-checked=true]{background:var(--surf)}
+.menu [aria-checked=true]::after{content:"✓";margin-left:auto;color:var(--mid)}
+.menu svg{width:18px;height:18px}
+.menu hr{border:0;border-top:1px solid var(--line);margin:6px}
+.who{padding:8px 12px;display:grid}
+.authbtns{display:flex;gap:6px;align-items:center}
+.authbtns .btn{min-height:42px;padding:0 16px}
+@media(max-width:720px){.authbtns .ghost{display:none}}
+.auth{background:var(--deep);min-height:calc(100vh - 140px);display:grid;place-items:center;padding:40px 16px}
+.acard{width:min(100%,440px);background:var(--bg);color:var(--ink);border-radius:28px;padding:clamp(24px,5vw,36px);box-shadow:0 30px 60px rgba(0,0,0,.3)}
+.acard>img{width:64px;height:64px;border-radius:16px;background:#fff;display:block;margin-bottom:16px}
+.acard h1{font-size:32px}
+.acard p.sub{color:var(--soft);margin:0 0 22px}
+.field{display:grid;gap:6px;margin-bottom:16px}
+.field label{font-weight:700;font-size:15px}
+.field input{height:48px;border-radius:14px;border:1px solid var(--line);background:var(--surf);color:var(--ink);padding:0 14px;font:16px "Nunito Sans",sans-serif;width:100%}
+.field input:focus{outline:3px solid var(--lime);outline-offset:0}
+.pw{position:relative}.pw input{padding-right:72px}
+.pw button{position:absolute;right:2px;top:2px;height:44px;border:0;background:none;color:var(--mid);padding:0 12px;font-size:14px}
+.hint{font-size:13px;color:var(--soft)}
+.err{display:none;background:light-dark(#fdecea,#3a1513);color:light-dark(#9b1c14,#ffb4ab);border-radius:12px;padding:10px 14px;margin-bottom:16px;font-size:15px}
+.err.show{display:block}
+.info{background:light-dark(#eef9e4,#14301d);border-radius:12px;padding:10px 14px;margin-bottom:16px;font-size:15px}
+.acard .btn.wide{width:100%;justify-content:center;min-height:50px;font-size:17px}
+.acard .alt{text-align:center;margin:18px 0 0;color:var(--soft)}
+.acard .alt a,.when a,.reshead a{color:var(--mid);font-weight:800}
+.field input.codeIn{font:800 30px/1 Nunito,sans-serif;letter-spacing:.45em;text-align:center;height:64px;padding-left:.45em}
+.linkbtn{border:0;background:none;color:var(--mid);font-weight:800;padding:0 4px;min-height:44px;font-size:inherit}
+.linkbtn:disabled{color:var(--soft);cursor:default}
+.btn:disabled{opacity:.6;cursor:default}
+dialog{border:0;border-radius:24px;padding:28px;max-width:420px;width:calc(100% - 32px);background:var(--bg);color:var(--ink);box-shadow:0 30px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(3,25,15,.6)}
+dialog p{color:var(--soft)}
+dialog .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}
+.phead .btn.ghost{color:#fff}
+@media(max-width:720px){.phead .btn.ghost{justify-self:start}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,120px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;font-weight:700;transition:transform .25s;z-index:9}
+.toast.show{transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="#"><img src="assets/logo-icon.webp" alt="">Howza</a>
+  <form id="hf" role="search"><input id="hq" type="search" placeholder="Search guides…" aria-label="Search guides" autocomplete="off"></form>
+  <nav>
+    <a href="#" id="nx"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span class="navlbl">Explore</span></a>
+    <div class="menuwrap"><button class="hbtn" id="themeBtn" aria-haspopup="true" aria-expanded="false" aria-label="Choose theme"></button><div class="menu" id="themeMenu" role="menu" aria-label="Theme"></div></div>
+    <div id="authArea" class="authbtns"></div>
+  </nav>
+</div></header>
+<main id="app"><p class="wrap" style="padding-block:40px">Loading guides…</p></main>
+<footer><div class="wrap"><span><img src="assets/logo-full.webp" alt="">Howza — learn how to do almost anything.</span><span>Free account needed to save guides and progress.</span></div></footer>
+<dialog id="dlg" aria-labelledby="dlgT"><h2 id="dlgT">Log in to <span id="dlgWhat"></span></h2><p>Create a free Howza account to tick off steps, save guides and keep track of everything you’ve completed.</p><div class="row"><a class="btn" href="#signup" data-close>Sign up free</a><a class="btn quiet" href="#login" data-close>Log in</a><button class="linkbtn" data-close>Not now</button></div></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+/* ---------- icons ---------- */
+const P={
+  plumbing:'<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>',
+  decorating:'<rect x="3" y="3" width="14" height="6" rx="1.5"/><path d="M17 6h3v6h-8v3"/><rect x="10.5" y="15" width="3" height="6" rx="1"/>',
+  diy:'<path d="m14 3 7 7-3 3-7-7z"/><path d="m12.5 8.5-9 9a2 2 0 0 0 3 3l9-9"/>',
+  electrical:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  heating:'<path d="M12 22a6 6 0 0 0 6-6c0-4-3-6-6-13-1 3-2 4-3 6-1.5 2-3 3.5-3 7a6 6 0 0 0 6 6z"/><path d="M12 22a2.5 2.5 0 0 1-2.5-2.5c0-2 2.5-4 2.5-4s2.5 2 2.5 4A2.5 2.5 0 0 1 12 22z"/>',
+  garden:'<path d="M12 21V11"/><path d="M12 11c0-4 3-7 8-7 0 5-3 7-8 7z"/><path d="M12 14c0-3-2-5-7-5 0 4 2 5 7 5z"/>',
+  bikes:'<circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="m5.5 16.5 4-8h6l3 8M9.5 8.5 8 5.5H6M12 16.5l3.5-8"/>',
+  home:'<path d="M3 11 12 4l9 7v9H3z"/><path d="M9 20v-6h6v6"/>',
+  all:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
+  bag:'<path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+  heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+  check:'<path d="m5 12 5 5 9-10"/>',
+  back:'<path d="M15 18l-6-6 6-6"/>',
+  pound:'<path d="M17 20H7c2-2 2.5-4 2.5-7V8a3.5 3.5 0 0 1 6.5-1.8M6 13h8"/>',
+  copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  monitor:'<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  redo:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'
+};
+const ic=(n,c='')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+
+/* ---------- categories & guides ---------- */
+const CATS={
+  plumbing:{name:'Plumbing',c:'#0f5f8a'},decorating:{name:'Decorating',c:'#b4532a'},diy:{name:'DIY',c:'#13693c'},
+  electrical:{name:'Electrical',c:'#a37a00'},heating:{name:'Heating',c:'#b8322d'},garden:{name:'Garden',c:'#3f7d1f'},
+  bikes:{name:'Bikes',c:'#4b4fa8'},home:{name:'Home',c:'#7a4a8c'}
+};
+const T=(name,kind,note)=>({name,kind,note});
+const S=(title,text,tip)=>({title,text,tip});
+const GUIDES=[
+{id:'fix-dripping-tap',cat:'plumbing',title:'Fix a dripping tap',level:2,time:'45 min',cost:'£5–£10',
+ tags:'leak leaking tap faucet washer cartridge drip repair kitchen bathroom sink',
+ summary:'Stop that drip for good by replacing the worn washer or ceramic cartridge inside the tap.',
+ items:[T('Adjustable spanner','Tool'),T('Flat-head screwdriver','Tool'),T('Replacement washer or cartridge','Material','Take the old one to the shop to match it'),T('Silicone grease','Material'),T('Old towel','Material')],
+ steps:[S('Turn off the water','Find the isolation valve on the pipe under the sink and turn the slot a quarter turn with a screwdriver. No valve? Turn off the main stopcock. Open the tap to drain what is left.'),
+  S('Plug the sink and lay a towel','Put the plug in and lay the towel in the basin so small screws and washers can’t disappear down the drain.'),
+  S('Remove the tap handle','Prise off the decorative cap (often marked hot or cold), undo the screw underneath and lift the handle off.','Take a photo at each stage so reassembly is easy.'),
+  S('Unscrew the headgear','Undo the large nut with the spanner while holding the tap body steady with your other hand, so you don’t twist the pipework.'),
+  S('Swap the washer or cartridge','On older compression taps, the rubber washer sits at the bottom held by a small nut. Quarter-turn taps use a ceramic cartridge – replace the whole cartridge.'),
+  S('Grease and reassemble','Smear a little silicone grease on the threads and O-rings, then refit everything in reverse order. Snug, not overtightened.'),
+  S('Turn the water back on and test','Open the valve slowly, run the tap, then turn it off and watch for drips for a few minutes.')]},
+{id:'paint-a-room',cat:'decorating',title:'Paint a room',level:2,time:'1–2 days',cost:'£60–£150',
+ tags:'paint painting walls emulsion decorate decorating roller colour redecorate',
+ summary:'Prep, cut in and roll for a clean, even finish – no drips, no patchy walls.',
+ items:[T('Wall emulsion','Material','About 1 litre per 10–12 m² per coat'),T('Roller and tray','Tool'),T('2-inch angled brush','Tool'),T('Dust sheets','Material'),T('Decorator’s tape','Material'),T('Filler and filling knife','Material'),T('Sandpaper, 120 grit','Material'),T('Sugar soap','Material')],
+ steps:[S('Clear and cover the room','Move furniture to the middle, cover it and the floor with dust sheets, and remove switch plates if you can do so safely.'),
+  S('Fill holes and cracks','Press filler into holes with the knife, leave it slightly proud and let it dry fully.'),
+  S('Sand and wash the walls','Sand filled areas flush, then wipe the walls with sugar soap to remove grease so the paint grips.'),
+  S('Tape the edges','Run tape along skirting boards, window frames and ceiling lines if you don’t trust a freehand line.'),
+  S('Cut in','Use the brush to paint a 5 cm band along every edge and corner the roller can’t reach.','Cut in one wall at a time so the band is still wet when you roll.'),
+  S('Roll the walls','Load the roller evenly, paint in a loose W shape, then fill it in. Always work back into wet paint to avoid lines.'),
+  S('Apply a second coat','Wait for the drying time on the tin (usually 2–4 hours), then repeat cutting in and rolling.'),
+  S('Remove tape and tidy up','Peel the tape off at an angle while the last coat is still slightly soft, then wash brushes and rollers.')]},
+{id:'unblock-a-sink',cat:'plumbing',title:'Unblock a kitchen sink',level:1,time:'30 min',cost:'£0–£15',
+ tags:'blocked clogged drain sink plughole slow draining unblock plunger u-bend trap',
+ summary:'Clear a slow or blocked sink with household items before calling a plumber.',
+ items:[T('Sink plunger','Tool'),T('Rubber gloves','Material'),T('Bucket','Tool'),T('Bicarbonate of soda','Material'),T('White vinegar','Material'),T('Drain snake','Tool','Optional, for stubborn blockages')],
+ steps:[S('Bail out standing water','Scoop out as much water as you can into the bucket so you can see what you’re doing.'),
+  S('Flush with hot water','Pour a kettle of hot (not boiling) water down the drain. Boiling water can soften plastic pipe joints.'),
+  S('Try bicarbonate and vinegar','Pour in half a cup of bicarbonate of soda, then a cup of vinegar. Cover the plughole, wait 15 minutes, then flush with hot water.'),
+  S('Plunge','Block the overflow with a damp cloth, add a few centimetres of water and give 10–15 firm pumps with the plunger.'),
+  S('Clean out the U-bend','Put the bucket under the trap, unscrew it by hand, clear out the gunk, then refit making sure the rubber seal sits flat.','Most kitchen blockages are fat and food scraps caught right here.'),
+  S('Use a drain snake if needed','Feed the snake into the pipe beyond the trap, twisting as you go, then pull back out.'),
+  S('Run water and check for leaks','Run the tap for a minute and check under the sink that the trap isn’t dripping.')]},
+{id:'put-up-a-shelf',cat:'diy',title:'Put up a floating shelf',level:2,time:'1 hour',cost:'£20–£40',
+ tags:'shelf shelving hang mount wall drill bracket floating fix wall plugs',
+ summary:'Mark, drill and fix a level shelf that holds its weight, on brick or plasterboard.',
+ items:[T('Drill and bits','Tool'),T('Spirit level','Tool'),T('Tape measure and pencil','Tool'),T('Cable and pipe detector','Tool'),T('Wall plugs and screws','Material','Pick fixings for your wall type'),T('Shelf with bracket','Material'),T('Screwdriver','Tool')],
+ steps:[S('Work out your wall type','Knock on the wall: a hollow sound means plasterboard (use cavity fixings), a dull thud means brick or block (use standard plugs).'),
+  S('Scan for cables and pipes','Run the detector over the area. Avoid drilling directly above or below sockets and switches, where cables usually run.'),
+  S('Mark the position','Hold the bracket against the wall, level it with the spirit level and mark through the holes.'),
+  S('Drill the holes','Use a masonry bit for brick, matched to the wall plug size. Wrap tape around the bit to mark the depth.','Fold a sticky note under the hole to catch the dust.'),
+  S('Insert the wall plugs','Tap them in until they sit flush with the wall surface.'),
+  S('Fix the bracket','Screw the bracket on, checking it is still level before the final turns.'),
+  S('Fit the shelf','Slide the shelf onto the rods and tighten any securing screws underneath.'),
+  S('Test the load','Press down gently along the shelf before loading it up with books.')]},
+{id:'fix-a-bike-puncture',cat:'bikes',title:'Fix a bike puncture',level:1,time:'30 min',cost:'£5',
+ tags:'bike bicycle puncture flat tyre tire inner tube patch repair cycling',
+ summary:'Find the hole, patch the inner tube and get back on the road.',
+ items:[T('Tyre levers','Tool','You’ll need two'),T('Puncture repair kit','Material','Patches, glue and sandpaper'),T('Bike pump','Tool'),T('Chalk or pen','Material'),T('Bowl of water','Material','Optional, for finding small holes')],
+ steps:[S('Remove the wheel','Release the brake, then open the quick-release lever or undo the axle nuts. For the back wheel, shift to the smallest cog first.'),
+  S('Take off one side of the tyre','Let all the air out, hook a lever under the tyre bead, clip it to a spoke and run the second lever around the rim.'),
+  S('Pull out the inner tube','Pull the tube out all the way round, pushing the valve out last.'),
+  S('Find the hole','Pump a little air in and listen or feel for the leak, or dunk the tube in water and watch for bubbles. Mark it.'),
+  S('Find what caused it','Carefully run your fingers inside the tyre to find and remove any thorn or glass – or it’ll puncture again.'),
+  S('Patch the tube','Roughen the area with sandpaper, spread a thin layer of glue, wait until it turns tacky, then press the patch on firmly for a minute.'),
+  S('Refit the tube and tyre','Put a little air in the tube, fit the valve first, tuck the tube in and push the tyre bead back on with your thumbs.'),
+  S('Inflate and refit the wheel','Pump to the pressure printed on the tyre wall, refit the wheel and re-engage the brake. Spin it to check.')]},
+{id:'bleed-a-radiator',cat:'heating',title:'Bleed a radiator',level:1,time:'20 min',cost:'£2',
+ tags:'radiator bleed cold top heating air trapped boiler pressure central heating',
+ summary:'Radiator cold at the top? Let out the trapped air to get it heating properly again.',
+ items:[T('Radiator key','Tool'),T('Old cloth','Material'),T('Small container','Tool')],
+ steps:[S('Find the cold radiators','With the heating on, feel each radiator. Cold at the top and warm at the bottom means trapped air.'),
+  S('Turn the heating off','Switch the heating off and let the radiators cool, so you don’t get sprayed with hot water.'),
+  S('Get ready to catch drips','Hold the cloth and container under the bleed valve at the top corner of the radiator.'),
+  S('Open the bleed valve','Fit the key and turn it a quarter turn anticlockwise. You’ll hear air hiss out.'),
+  S('Close it when water appears','As soon as a steady stream of water comes out, turn the key clockwise to close it.'),
+  S('Check the boiler pressure','Look at the boiler gauge. If it has dropped below about 1 bar, top it up using the filling loop as the boiler manual describes.','Bleed the radiator furthest from the boiler last.'),
+  S('Turn the heating back on','Check the radiator now heats evenly from top to bottom.')]},
+{id:'change-a-plug-fuse',cat:'electrical',title:'Change the fuse in a plug',level:1,time:'10 min',cost:'£2',
+ tags:'fuse plug blown electrical appliance 3 pin 13a 3a not working power',
+ summary:'Appliance dead? A blown fuse in a UK 3-pin plug is a quick, safe fix.',
+ items:[T('Replacement fuse','Material','Match the rating: usually 3A or 13A'),T('Small flat-head screwdriver','Tool'),T('Appliance label or manual','Material')],
+ steps:[S('Unplug the appliance','Switch off at the socket and pull the plug out completely before touching it.'),
+  S('Check the correct fuse rating','Look on the appliance label or manual. As a rule of thumb, appliances under about 700 W take a 3A fuse and higher-powered ones take 13A.'),
+  S('Open the fuse holder','On moulded plugs, prise out the small fuse carrier with the screwdriver. On rewireable plugs, unscrew the cover.'),
+  S('Swap the fuse','Remove the old fuse and clip in the new one of the right rating.'),
+  S('Close the plug and test','Refit the carrier or cover securely, plug in and switch on.','If the new fuse blows straight away, stop: the appliance has a fault and needs checking by a qualified person.')]},
+{id:'regrout-tiles',cat:'diy',title:'Re-grout bathroom tiles',level:3,time:'3 hours + drying',cost:'£15–£25',
+ tags:'grout regrout tiles tiling bathroom shower mouldy dirty grout refresh',
+ summary:'Replace tired, mouldy grout for a shower that looks brand new.',
+ items:[T('Grout rake','Tool'),T('Waterproof grout','Material'),T('Grout float','Tool'),T('Sponge and bucket','Tool'),T('Dust mask and goggles','Material'),T('Soft dry cloth','Material')],
+ steps:[S('Rake out the old grout','Run the rake along each joint to remove 2–3 mm of old grout, without chipping the tile edges.'),
+  S('Vacuum and clean','Vacuum the dust out of the joints and wipe the tiles clean. Let everything dry.'),
+  S('Mix the grout','Mix to a smooth, toothpaste-like consistency. Only mix what you can use in about 20 minutes.'),
+  S('Apply the grout','Spread it diagonally across the joints with the float, pressing it in firmly.'),
+  S('Wipe off the excess','After 10–15 minutes, wipe the tiles with a barely damp sponge, rinsing often.'),
+  S('Smooth the joints','Run a rounded tool or your gloved finger along each line for a neat, slightly concave finish.'),
+  S('Buff and leave to cure','Once dry, buff the haze off with a soft cloth. Keep the area dry for at least 24 hours.','Check the grout packet – some need longer.')]},
+{id:'windowsill-herb-garden',cat:'garden',title:'Plant a windowsill herb garden',level:1,time:'1 hour',cost:'£15–£30',
+ tags:'herbs herb garden grow plants basil mint parsley chives indoor windowsill pots',
+ summary:'Grow fresh basil, parsley, chives and mint on a sunny windowsill.',
+ items:[T('Pots with drainage holes','Material'),T('Peat-free compost','Material'),T('Herb plants or seeds','Material','Basil, parsley, chives, mint'),T('Saucers or a tray','Material'),T('Small watering can','Tool'),T('Plant labels','Material')],
+ steps:[S('Pick a sunny spot','Choose a windowsill that gets at least 4–6 hours of light a day – south or west facing is ideal.'),
+  S('Fill the pots','Fill each pot with compost up to about 2 cm below the rim and firm it gently.'),
+  S('Plant the herbs','Plant each herb at the same depth it sat in its nursery pot. Give mint its own pot – it spreads fast.'),
+  S('Water well','Water until it drains out of the bottom, then let the saucers empty.'),
+  S('Label everything','Label each pot so you know what’s what before they get bushy.'),
+  S('Pinch out the tips','Once plants are established, pinch off the top leaves to encourage bushier growth.','Harvest little and often to keep them productive.'),
+  S('Keep watering right','Water when the top 2–3 cm of compost feels dry. Soggy roots are the most common reason herbs die.')]},
+{id:'sew-on-a-button',cat:'home',title:'Sew on a button',level:1,time:'10 min',cost:'£0',
+ tags:'sew sewing button shirt coat clothes mend repair needle thread',
+ summary:'Reattach a loose or missing button neatly so it stays put.',
+ items:[T('Needle','Tool'),T('Thread to match','Material'),T('Button','Material'),T('Scissors','Tool'),T('Pin or cocktail stick','Tool')],
+ steps:[S('Thread the needle','Cut about 50 cm of thread, pass it through the needle, double it up and tie a knot at the end.'),
+  S('Position the button','Line it up with the buttonhole and push the needle up from the back of the fabric.'),
+  S('Make a shank spacer','Lay the pin across the top of the button so your stitches leave a little slack for the fabric to sit under.'),
+  S('Stitch it on','Sew up and down through the holes 6–8 times, over the pin.'),
+  S('Wrap the shank','Remove the pin, bring the needle up between button and fabric and wrap the thread around the stitches 3–4 times.'),
+  S('Knot and trim','Push the needle to the back, make a couple of small knots and trim the thread.')]}
+];
+GUIDES.forEach(g=>{g.items.forEach(i=>i.note=i.note||'');});
+GUIDES.find(g=>g.id==='change-a-plug-fuse').safety='Never open or work on a plug that is still connected to the mains.';
+GUIDES.find(g=>g.id==='bleed-a-radiator').safety='Always let radiators cool first – water inside can be hot enough to scald.';
+GUIDES.find(g=>g.id==='put-up-a-shelf').safety='Always check for hidden cables and pipes before drilling.';
+const byId=Object.fromEntries(GUIDES.map(g=>[g.id,g]));
+
+/* ---------- state ---------- */
+/* ---------- account, state & API ---------- */
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const blank=()=>({saved:[],done:{},steps:{},items:{}});
+let user=null,st=blank(),demo=false,pending={email:'',devCode:'',next:''},draft={name:'',email:''};
+let q='',cat='all',tab='done';
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({q,cat,tab,draft,pending:{email:pending.email,next:pending.next}}));
+
+/* Demo backend: used only when no Howza server answers (e.g. a static preview).
+   Accounts live in this browser and the code is shown on screen instead of emailed. */
+const Demo={
+  db(){try{return JSON.parse(localStorage.getItem('howza.demo'))||{users:{},session:null}}catch(e){return{users:{},session:null}}},
+  put(d){try{localStorage.setItem('howza.demo',JSON.stringify(d))}catch(e){}},
+  async hash(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')},
+  code(u){u.code=String(Math.floor(Math.random()*1e6)).padStart(6,'0');u.exp=Date.now()+9e5;u.tries=0;return u.code},
+  me:(u,email)=>({user:{name:u.name,email,since:u.since},state:u.state}),
+  async call(path,b={}){
+    const d=this.db(),ok=x=>({ok:true,status:200,...x}),no=(status,error,x)=>({ok:false,status,error,...x});
+    const email=(b.email||'').trim().toLowerCase(),u=d.users[email],s=d.users[d.session];
+    let out;
+    if(path==='me')out=ok(s?this.me(s,d.session):{user:null});
+    else if(path==='state'||path==='profile'){if(!s)out=no(401,'Not logged in');else{path==='state'?s.state=b.state:s.name=b.name;out=ok()}}
+    else if(path==='logout'){d.session=null;out=ok()}
+    else if(path==='signup'){
+      if(u?.verified)out=no(409,'An account with this email already exists. Log in instead.');
+      else{const n={name:b.name.trim(),pw:await this.hash(email+b.password),verified:false,since:today(),state:blank()};d.users[email]=n;out=ok({email,devCode:this.code(n)})}
+    }
+    else if(path==='verify'){
+      if(!u)out=no(400,'We couldn’t find a sign-up for that email.');
+      else if(Date.now()>u.exp)out=no(400,'That code has expired. Send yourself a new one.');
+      else if(u.tries>=5)out=no(429,'Too many wrong tries. Send yourself a new code.');
+      else if(b.code!==u.code){u.tries++;const l=5-u.tries;out=no(400,`That code isn’t right. ${l} ${l===1?'try':'tries'} left.`)}
+      else{u.verified=true;delete u.code;d.session=email;out=ok(this.me(u,email))}
+    }
+    else if(path==='login'){
+      if(!u||u.pw!==await this.hash(email+b.password))out=no(401,'That email and password don’t match an account.');
+      else if(!u.verified)out=no(403,'Please confirm your email first.',{needsVerify:true,email,devCode:this.code(u)});
+      else{d.session=email;out=ok(this.me(u,email))}
+    }
+    else if(path==='resend')out=u&&!u.verified?ok({devCode:this.code(u)}):ok();
+    this.put(d);return out;
+  }
+};
+async function detect(){try{const r=await fetch('api/health',{cache:'no-store'});demo=!(await r.json()).ok}catch(e){demo=true}}
+async function api(path,body,method){
+  if(demo)return Demo.call(path,body);
+  try{
+    const r=await fetch('api/'+path,{method:method||(body?'POST':'GET'),credentials:'same-origin',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});
+    let d={};try{d=await r.json()}catch(e){}
+    return{...d,ok:r.ok,status:r.status,error:d.error||'Something went wrong. Please try again.'};
+  }catch(e){return{ok:false,status:0,error:'Can’t reach Howza right now. Check your connection and try again.'}}
+}
+function signedIn(d){user=d.user;st=Object.assign(blank(),d.state||{});renderAuth()}
+function signedOut(){user=null;st=blank();renderAuth()}
+let saveT=null;
+const push=()=>{saveT=null;return api('state',{state:st},'PUT').then(r=>{if(r.status===401){signedOut();toast('Your session ended – please log in again')}else if(!r.ok)toast('Couldn’t save your progress – check your connection')})};
+const save=()=>{if(!user)return;clearTimeout(saveT);saveT=setTimeout(push,400)};
+const flush=()=>saveT?(clearTimeout(saveT),push()):Promise.resolve();
+addEventListener('pagehide',()=>{if(saveT&&user){clearTimeout(saveT);if(demo)Demo.call('state',{state:st});else fetch('api/state',{method:'PUT',keepalive:true,credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:st})})}});
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=d=>new Date(d+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+const initials=()=>(user?.name.trim()||'Howza Maker').split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+const stepsDone=id=>(st.steps[id]||[]).length;
+const pct=g=>Math.round(stepsDone(g.id)/g.steps.length*100);
+const inProgress=g=>stepsDone(g.id)>0&&!st.done[g.id];
+const lvl=n=>`<span class="dots" title="${['Easy','Medium','Tricky'][n-1]}">${[1,2,3].map(i=>`<b class="${i<=n?'on':''}"></b>`).join('')}</span> ${['Easy','Medium','Tricky'][n-1]}`;
+const $=s=>document.querySelector(s);
+const app=$('#app');
+let toastT;
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2200)};
+
+/* ---------- search ---------- */
+function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]}
+const near=(t,txt)=>t.length>4&&txt.split(/[^a-z0-9]+/).some(w=>lev(t,w)<=(t.length>6?2:1));
+function search(query){
+  const terms=query.toLowerCase().split(/[^a-z0-9£]+/).filter(t=>t.length>1&&!['how','to','do','a','an','the','my','i','fix','for'].includes(t));
+  if(!terms.length)return{list:GUIDES,exact:true};
+  const scored=GUIDES.map(g=>{
+    const f=[[g.title,4],[g.tags,3],[CATS[g.cat].name,2],[g.summary,1],[g.items.map(i=>i.name).join(' '),1],[g.steps.map(s=>s.title).join(' '),.5]].map(([t,w])=>[t.toLowerCase(),w]);
+    let score=0,hits=0;
+    for(const t of terms){let h=0;for(const [txt,w] of f){if(txt.includes(t)){h+=w}else if(t.length>3&&txt.includes(t.slice(0,-1))){h+=w*.6}else if(near(t,txt)){h+=w*.5}}if(h)hits++;score+=h}
+    return{g,score,hits};
+  });
+  const exact=scored.filter(s=>s.hits===terms.length);
+  const pick=exact.length?exact:scored.filter(s=>s.hits>0);
+  return{list:pick.sort((a,b)=>b.score-a.score).map(s=>s.g),exact:!!exact.length};
+}
+
+/* ---------- views ---------- */
+function card(g){
+  const c=CATS[g.cat],p=pct(g),sv=st.saved.includes(g.id);
+  return `<article class="card">
+    <div class="top" style="background:${c.c}">${ic(g.cat,'ic')}<button class="save" data-save="${g.id}" aria-pressed="${sv}" aria-label="${sv?'Remove from saved':'Save guide'}">${ic('heart')}</button></div>
+    ${st.done[g.id]?`<span class="done-tag">${ic('check')} Completed</span>`:''}
+    <div class="body">
+      <span class="num">${c.name}</span>
+      <h3><a class="cover" href="#${g.id}">${g.title}</a></h3>
+      <p>${g.summary}</p>
+      ${inProgress(g)?`<div class="bar" title="${p}% done"><i style="width:${p}%"></i></div>`:''}
+      <div class="meta"><span>${ic('clock')}${g.time}</span><span>${lvl(g.level)}</span><span>${ic('list')}${g.steps.length} steps</span></div>
+    </div></article>`;
+}
+
+function results(){
+  const {list,exact}=search(q);
+  const shown=list.filter(g=>cat==='all'||g.cat===cat);
+  const catBtns=[['all','All guides'],...Object.entries(CATS).map(([k,v])=>[k,v.name])]
+    .map(([k,n])=>`<button data-cat="${k}" aria-pressed="${cat===k}">${ic(k)}${n}</button>`).join('');
+  const head=q.trim()
+    ?(exact?`${shown.length} guide${shown.length===1?'':'s'} for “${esc(q.trim())}”`:shown.length?`No exact match for “${esc(q.trim())}” – closest guides`:`Nothing found for “${esc(q.trim())}”`)
+    :(cat==='all'?'Popular guides':CATS[cat].name+' guides');
+  return {catBtns,head,shown};
+}
+function paintResults(){
+  const {catBtns,head,shown}=results();
+  $('.cats').innerHTML=catBtns;$('#rh').innerHTML=head;
+  $('.grid').innerHTML=shown.map(card).join('')||`<div class="empty"><h3>No guides match yet</h3><p>Try a different word, like “leak”, “paint” or “drill”, or clear the category filter.</p><button class="btn" data-clear>Show all guides</button></div>`;
+}
+function home(){
+  app.innerHTML=`
+  <section class="hero"><div class="wrap">
+    <div>
+      <h1>What do you want to learn to do today?</h1>
+      <p class="lead">Search a job around the house, follow clear steps, tick them off as you go and keep track of everything you’ve mastered.</p>
+      <form class="big" id="bf" role="search"><input id="bq" type="search" placeholder="e.g. fix a dripping tap" aria-label="Search for a how-to guide" autocomplete="off" value="${esc(q)}"><button class="btn" type="submit">Search</button></form>
+      <div class="pop">Try: ${['dripping tap','paint a room','radiator','bike puncture','shelf'].map(t=>`<button data-try="${t}">${t}</button>`).join('')}</div>
+    </div>
+    <div class="badge"><img src="assets/logo-full.webp" alt="Howza logo"></div>
+  </div></section>
+  <div class="wrap">
+    <div class="cats" role="group" aria-label="Filter by category"></div>
+    <div class="reshead"><h2 id="rh"></h2><p>${GUIDES.length} guides · ${user?`${Object.keys(st.done).length} completed by you`:'<a href="#signup">Sign up</a> to track your progress'}</p></div>
+    <div class="grid"></div>
+  </div>`;
+  paintResults();
+}
+
+function guide(g){
+  const c=CATS[g.cat],sd=st.steps[g.id]||[],it=st.items[g.id]||[],sv=st.saved.includes(g.id);
+  const missing=g.items.filter((_,i)=>!it.includes(i));
+  app.innerHTML=`
+  <section class="ghead" style="background:${c.c}"><div class="wrap">
+    <div>
+      <a class="back" href="#">${ic('back')}All guides</a>
+      <h1>${g.title}</h1>
+      <p class="sum">${g.summary}</p>
+      <div class="pills"><span class="pill">${ic(g.cat)}${c.name}</span><span class="pill">${ic('clock')}${g.time}</span><span class="pill">${lvl(g.level)}</span><span class="pill">${ic('pound')}${g.cost}</span></div>
+    </div>
+    <div class="gact">
+      <button class="btn ${sv?'':'ghost'}" data-save="${g.id}" aria-pressed="${sv}">${ic('heart')}${sv?'Saved':'Save guide'}</button>
+      ${sd.length?`<button class="btn ghost" data-reset="${g.id}">${ic('redo')}Start again</button>`:''}
+    </div>
+  </div></section>
+  <div class="prog"><div class="wrap">
+    <strong id="pc">${sd.length} of ${g.steps.length} steps</strong>
+    <div class="bar"><i id="pb" style="width:${pct(g)}%"></i></div>
+    ${user?`<span id="ps" class="when">${st.done[g.id]?'Completed '+fmt(st.done[g.id]):'In progress'}</span>`:`<span class="when"><a href="#login">Log in</a> or <a href="#signup">sign up</a> to tick off steps and save this guide</span>`}
+  </div></div>
+  <div class="wrap layout">
+    <section aria-labelledby="clh">
+      <div class="celebrate ${st.done[g.id]?'show':''}" id="cel">
+        <div><h3>Nice work – job done!</h3><p>This guide has been added to your completed list.</p></div>
+        <a class="btn" href="#profile">View profile</a>
+      </div>
+      <h2 id="clh">Checklist</h2>
+      <ol class="steps">${g.steps.map((s,i)=>`
+        <li class="step ${sd.includes(i)?'on':''}">
+          <input class="tick" type="checkbox" id="s${i}" data-step="${i}" ${sd.includes(i)?'checked':''}>
+          <div><label for="s${i}"><span class="num">Step ${i+1}</span><h3>${s.title}</h3></label>
+          <p>${s.text}</p>${s.tip?`<div class="tip"><b>Tip:</b> ${s.tip}</div>`:''}</div>
+        </li>`).join('')}</ol>
+    </section>
+    <aside class="inv" aria-labelledby="ivh">
+      <div class="invhead"><h2 id="ivh">Inventory</h2><span id="ic">${it.length}/${g.items.length} ready</span></div>
+      <p class="when" style="margin:-6px 0 12px">Tick off what you’ve got before you start.</p>
+      <ul>${g.items.map((x,i)=>`
+        <li class="${it.includes(i)?'on':''}"><label><input class="tick" type="checkbox" data-item="${i}" id="i${i}" ${it.includes(i)?'checked':''}>
+          <span class="nm">${x.name}${x.note?`<small>${x.note}</small>`:''}</span><span class="kind">${x.kind}</span></label></li>`).join('')}</ul>
+      <button class="btn quiet" id="copy" ${missing.length?'':'disabled'}>${ic('copy')}Copy shopping list</button>
+      ${g.safety?`<div class="safety"><b>Safety:</b> ${g.safety}</div>`:''}
+    </aside>
+  </div>`;
+}
+
+function profile(){
+  const done=Object.entries(st.done).sort((a,b)=>b[1].localeCompare(a[1])).map(([id,d])=>byId[id]&&[byId[id],d]).filter(Boolean);
+  const saved=st.saved.map(id=>byId[id]).filter(Boolean);
+  const prog=GUIDES.filter(inProgress);
+  const ticks=Object.values(st.steps).reduce((n,a)=>n+a.length,0);
+  const lists={done:done.map(x=>x[0]),saved,prog};
+  const emptyMsg={done:['No completed guides yet','Tick off every step in a guide and it will land here.'],saved:['Nothing saved yet','Tap the heart on any guide to keep it for later.'],prog:['Nothing on the go','Start ticking steps in a guide to see it here.']};
+  const cur=lists[tab];
+  app.innerHTML=`
+  <section class="phead"><div class="wrap">
+    <div class="bigav" id="pav">${esc(initials())}</div>
+    <div>
+      <label class="when" for="pname" style="color:#b9dcc2">Your name</label><br>
+      <input class="nameIn" id="pname" value="${esc(user.name)}" placeholder="Add your name" maxlength="40" autocomplete="name">
+      <p>${esc(user.email)} · Learning with Howza since ${fmt(user.since)}</p>
+    </div>
+    <button class="btn ghost" data-logout>Log out</button>
+  </div></section>
+  <div class="wrap">
+    <div class="stats">
+      <div class="stat"><b>${done.length}</b><span>Guides completed</span></div>
+      <div class="stat"><b>${saved.length}</b><span>Saved for later</span></div>
+      <div class="stat"><b>${prog.length}</b><span>In progress</span></div>
+      <div class="stat"><b>${ticks}</b><span>Steps ticked off</span></div>
+    </div>
+    <div class="tabs" role="tablist">${[['done','Completed',done.length],['saved','Saved',saved.length],['prog','In progress',prog.length]]
+      .map(([k,n,c])=>`<button role="tab" data-tab="${k}" aria-selected="${tab===k}">${n}<span>${c}</span></button>`).join('')}</div>
+    <div class="grid">${cur.length?cur.map(g=>{
+        const d=tab==='done'&&st.done[g.id];
+        return card(g).replace('</div></article>',`${d?`<span class="when">Completed ${fmt(d)}</span>`:''}</div></article>`)}).join('')
+      :`<div class="empty"><h3>${emptyMsg[tab][0]}</h3><p>${emptyMsg[tab][1]}</p><a class="btn" href="#">Find a guide</a></div>`}</div>
+  </div>`;
+}
+
+/* ---------- auth views ---------- */
+const EMAIL_RE=/^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+function authShell(inner){app.innerHTML=`<section class="auth"><div class="acard"><img src="assets/logo-icon.webp" alt="">${inner}</div></section>`}
+const pwField=(id,label,ac,hint)=>`<div class="field"><label for="${id}">${label}</label><div class="pw"><input id="${id}" type="password" autocomplete="${ac}" required><button type="button" data-peek="${id}" aria-label="Show password">Show</button></div>${hint?`<span class="hint">${hint}</span>`:''}</div>`;
+function loginView(){authShell(`<h1>Welcome back</h1><p class="sub">Log in to pick up where you left off.</p>
+  <div class="err" id="err" role="alert"></div>
+  <form id="loginF" novalidate>
+    <div class="field"><label for="le">Email</label><input id="le" type="email" autocomplete="email" required value="${esc(draft.email)}"></div>
+    ${pwField('lp','Password','current-password')}
+    <button class="btn wide" type="submit">Log in</button>
+  </form>
+  <p class="alt">New to Howza? <a href="#signup">Create an account</a></p>`)}
+function signupView(){authShell(`<h1>Create your account</h1><p class="sub">Save guides, tick off steps and keep a record of everything you’ve done.</p>
+  <div class="err" id="err" role="alert"></div>
+  <form id="signupF" novalidate>
+    <div class="field"><label for="sn">Your name</label><input id="sn" autocomplete="name" maxlength="40" required value="${esc(draft.name)}"></div>
+    <div class="field"><label for="se">Email</label><input id="se" type="email" autocomplete="email" required value="${esc(draft.email)}"><span class="hint">We’ll email you a 6-digit code to confirm it’s you.</span></div>
+    ${pwField('sp','Password','new-password','At least 8 characters')}
+    <button class="btn wide" type="submit">Create account</button>
+  </form>
+  <p class="alt">Already have an account? <a href="#login">Log in</a></p>`)}
+const devBox=()=>pending.devCode?`<b>${demo?'Demo preview':'Dev mode'}:</b> ${demo?'this preview can’t send email, so here is':'no email server is set up yet, so here is'} your code: <b>${pending.devCode}</b>`:'';
+function verifyView(){
+  if(!pending.email)return go('signup');
+  authShell(`<h1>Check your email</h1><p class="sub">We sent a 6-digit code to <b>${esc(pending.email)}</b>. Enter it below to confirm your account.</p>
+  <div class="info" id="devbox" ${pending.devCode?'':'hidden'}>${devBox()}</div>
+  <div class="err" id="err" role="alert"></div>
+  <form id="verifyF" novalidate>
+    <div class="field"><label for="vc">Confirmation code</label><input id="vc" class="codeIn" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></div>
+    <button class="btn wide" type="submit">Confirm account</button>
+  </form>
+  <p class="alt">Didn’t get it? Check your spam folder or <button class="linkbtn" id="resend">send a new code</button><br><a href="#signup">Use a different email</a></p>`);
+  $('#vc').focus();
+}
+const showErr=m=>{const e=$('#err');if(!e)return toast(m);e.textContent=m;e.classList.add('show')};
+const busy=(f,on)=>{const b=f.querySelector('[type=submit]');b.disabled=on;b.dataset.t=b.dataset.t||b.textContent;b.textContent=on?'Please wait…':b.dataset.t};
+function afterLogin(r,msg){signedIn(r);toast(msg);const n=pending.next||'profile';pending={email:'',devCode:'',next:''};draft={name:'',email:''};go(n)}
+function needLogin(what){
+  pending.next=location.hash.slice(1);
+  $('#dlgWhat').textContent=what;
+  const d=$('#dlg');d.showModal?d.showModal():go('login');
+}
+
+/* ---------- router ---------- */
+let cur='';
+const AUTH={login:[loginView,'Log in'],signup:[signupView,'Sign up'],verify:[verifyView,'Confirm your email']};
+function route(){
+  const h=decodeURIComponent(location.hash.slice(1));
+  closeMenus();
+  $('#nx').removeAttribute('aria-current');
+  if(AUTH[h]){
+    if(user)return go('profile');
+    if(!pending.next&&cur&&!AUTH[cur])pending.next=cur;
+    AUTH[h][0]();document.title=AUTH[h][1]+' · Howza';
+  }
+  else if(h==='profile'){
+    if(!user){pending.next='profile';return go('login')}
+    profile();document.title='Your profile · Howza';
+  }
+  else if(byId[h]){guide(byId[h]);document.title=byId[h].title+' · Howza'}
+  else{home();$('#nx').setAttribute('aria-current','page');document.title='Howza'}
+  cur=h;
+}
+function go(h){if(location.hash.slice(1)===h){route()}else{location.hash=h}scrollTo(0,0)}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+
+/* ---------- header: theme + account ---------- */
+const TKEY='howza.theme';
+let theme='system';try{theme=localStorage.getItem(TKEY)||'system'}catch(e){}
+const THEMES=[['system','monitor','Match my device'],['light','sun','Light'],['dark','moon','Dark']];
+$('#themeMenu').innerHTML=THEMES.map(([k,i,n])=>`<button role="menuitemradio" data-theme-set="${k}">${ic(i)}${n}</button>`).join('');
+function applyTheme(changed){
+  const r=document.documentElement;
+  if(theme!=='system')r.dataset.theme=theme;else if(changed)r.removeAttribute('data-theme');
+  $('#themeBtn').innerHTML=ic(THEMES.find(t=>t[0]===theme)[1]);
+  document.querySelectorAll('[data-theme-set]').forEach(b=>b.setAttribute('aria-checked',b.dataset.themeSet===theme));
+}
+function renderAuth(){
+  $('#authArea').innerHTML=user
+    ?`<div class="menuwrap"><button class="hbtn" id="acctBtn" aria-haspopup="true" aria-expanded="false" aria-label="Account menu"><span class="av">${esc(initials())}</span></button>
+      <div class="menu" id="acctMenu" role="menu"><div class="who"><b>${esc(user.name)}</b><span class="when">${esc(user.email)}</span></div><hr>
+      <a href="#profile" role="menuitem">${ic('home')}Your profile</a><button role="menuitem" data-logout>${ic('back')}Log out</button></div></div>`
+    :`<a class="btn ghost" href="#login">Log in</a><a class="btn" href="#signup">Sign up</a>`;
+}
+function closeMenus(except){document.querySelectorAll('.menu.open').forEach(m=>{if(m!==except){m.classList.remove('open');m.previousElementSibling.setAttribute('aria-expanded','false')}})}
+
+/* ---------- events ---------- */
+function toggleSave(id){
+  if(!user)return needLogin('save guides');
+  const i=st.saved.indexOf(id);
+  if(i>=0){st.saved.splice(i,1);toast('Removed from saved')}else{st.saved.push(id);toast('Saved to your profile')}
+  save();route();
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenus()});
+document.addEventListener('click',async e=>{
+  if(e.target.closest('[data-close]'))$('#dlg').close();
+  const mb=e.target.closest('#themeBtn,#acctBtn');
+  closeMenus(mb?.nextElementSibling);
+  if(mb){const o=mb.nextElementSibling.classList.toggle('open');mb.setAttribute('aria-expanded',o);return}
+  const b=e.target.closest('[data-save],[data-cat],[data-try],[data-clear],[data-reset],[data-tab],[data-theme-set],[data-logout],[data-peek],#copy,#resend');
+  if(!b)return;
+  if(b.dataset.save){e.preventDefault();toggleSave(b.dataset.save)}
+  else if(b.dataset.themeSet){theme=b.dataset.themeSet;try{localStorage.setItem(TKEY,theme)}catch(e){}applyTheme(true);closeMenus()}
+  else if(b.dataset.peek){const i=$('#'+b.dataset.peek),s=i.type==='password';i.type=s?'text':'password';b.textContent=s?'Hide':'Show';b.setAttribute('aria-label',s?'Hide password':'Show password')}
+  else if('logout' in b.dataset){await flush();await api('logout',{});signedOut();go('');toast('You’ve been logged out')}
+  else if(b.dataset.cat){cat=b.dataset.cat;paintResults()}
+  else if(b.dataset.try){q=b.dataset.try;cat='all';$('#bq').value=q;paintResults();$('#rh').scrollIntoView({behavior:'smooth'})}
+  else if('clear' in b.dataset){q='';cat='all';$('#bq').value='';paintResults()}
+  else if(b.dataset.reset){const id=b.dataset.reset;delete st.steps[id];delete st.items[id];save();route();toast('Checklist cleared – your completion is kept')}
+  else if(b.dataset.tab){tab=b.dataset.tab;profile()}
+  else if(b.id==='resend'){
+    b.disabled=true;
+    const r=await api('resend',{email:pending.email});
+    if(r.ok){if(r.devCode){pending.devCode=r.devCode;const d=$('#devbox');d.innerHTML=devBox();d.hidden=false}toast('We’ve sent you a new code');$('#err').classList.remove('show')}
+    else showErr(r.error);
+    let n=r.wait||30;const tick=()=>{if(!b.isConnected)return;if(n<=0){b.disabled=false;b.textContent='send a new code';return}b.textContent=`send a new code (${n--}s)`;setTimeout(tick,1000)};tick();
+  }
+  else if(b.id==='copy'){
+    const g=byId[location.hash.slice(1)];if(!g)return;
+    const it=st.items[g.id]||[];
+    const txt=`Shopping list – ${g.title}\n`+g.items.filter((_,i)=>!it.includes(i)).map(x=>`• ${x.name}${x.note?` (${x.note})`:''}`).join('\n');
+    navigator.clipboard.writeText(txt).then(()=>toast('Shopping list copied'),()=>toast('Couldn’t copy – your browser blocked it'));
+  }
+});
+document.addEventListener('change',e=>{
+  const t=e.target,g=byId[location.hash.slice(1)];
+  if(!g||(t.dataset.step==null&&t.dataset.item==null))return;
+  if(!user){t.checked=!t.checked;return needLogin('track your progress')}
+  if(t.dataset.step!=null){
+    const a=st.steps[g.id]||(st.steps[g.id]=[]),i=+t.dataset.step;
+    t.checked?a.includes(i)||a.push(i):a.splice(a.indexOf(i),1);
+    t.closest('.step').classList.toggle('on',t.checked);
+    const n=a.length,all=n===g.steps.length,wasDone=!!st.done[g.id];
+    if(all&&!wasDone){st.done[g.id]=today();toast('Guide completed!')}
+    save();
+    $('#pc').textContent=`${n} of ${g.steps.length} steps`;$('#pb').style.width=pct(g)+'%';
+    $('#ps').textContent=st.done[g.id]?'Completed '+fmt(st.done[g.id]):'In progress';
+    $('#cel').classList.toggle('show',!!st.done[g.id]);
+    if(all&&!wasDone)$('#cel').scrollIntoView({behavior:'smooth',block:'center'});
+    if(n&&!$('[data-reset]'))$('.gact').insertAdjacentHTML('beforeend',`<button class="btn ghost" data-reset="${g.id}">${ic('redo')}Start again</button>`);
+  }else{
+    const a=st.items[g.id]||(st.items[g.id]=[]),i=+t.dataset.item;
+    t.checked?a.includes(i)||a.push(i):a.splice(a.indexOf(i),1);
+    t.closest('li').classList.toggle('on',t.checked);
+    save();
+    $('#ic').textContent=`${a.length}/${g.items.length} ready`;
+    $('#copy').disabled=a.length===g.items.length;
+  }
+});
+let nameT;
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='pname'){user.name=t.value;$('#pav').textContent=initials();clearTimeout(nameT);nameT=setTimeout(()=>{const n=user.name.trim();if(n){api('profile',{name:n},'PUT');renderAuth()}},500)}
+  else if(t.id==='bq'){q=t.value;paintResults()}
+  else if(t.id==='sn')draft.name=t.value;
+  else if(t.id==='se'||t.id==='le')draft.email=t.value;
+  else if(t.id==='vc'){t.value=t.value.replace(/\D/g,'').slice(0,6);if(t.value.length===6)t.form.requestSubmit()}
+});
+document.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const f=e.target,id=f.id;
+  if(id==='hf'){q=$('#hq').value;cat='all';$('#hq').value='';$('#hq').blur();go('')}
+  if(id==='bf'||id==='hf')return setTimeout(()=>$('#rh')?.scrollIntoView({behavior:'smooth'}),30);
+  if(f.querySelector('[type=submit]').disabled)return;
+  $('#err')?.classList.remove('show');
+  if(id==='loginF'){
+    const email=$('#le').value.trim(),password=$('#lp').value;
+    if(!EMAIL_RE.test(email))return showErr('Please enter a valid email address.');
+    if(!password)return showErr('Please enter your password.');
+    busy(f,true);const r=await api('login',{email,password});busy(f,false);
+    if(r.ok)afterLogin(r,`Welcome back, ${r.user.name.split(' ')[0]}!`);
+    else if(r.needsVerify){pending.email=r.email;pending.devCode=r.devCode||'';go('verify')}
+    else showErr(r.error);
+  }else if(id==='signupF'){
+    const name=$('#sn').value.trim(),email=$('#se').value.trim(),password=$('#sp').value;
+    if(!name)return showErr('Please enter your name.');
+    if(!EMAIL_RE.test(email))return showErr('Please enter a valid email address.');
+    if(password.length<8)return showErr('Your password needs at least 8 characters.');
+    busy(f,true);const r=await api('signup',{name,email,password});busy(f,false);
+    if(r.ok){pending.email=r.email;pending.devCode=r.devCode||'';go('verify')}
+    else showErr(r.error);
+  }else if(id==='verifyF'){
+    const code=$('#vc').value;
+    if(code.length!==6)return showErr('Enter the 6-digit code from your email.');
+    busy(f,true);const r=await api('verify',{email:pending.email,code});busy(f,false);
+    if(r.ok)afterLogin(r,'Account confirmed – welcome to Howza!');
+    else{showErr(r.error);$('#vc').select()}
+  }
+});
+
+async function start(d){
+  if(d){q=d.q||'';cat=d.cat||'all';tab=d.tab||'done';Object.assign(pending,d.pending||{});Object.assign(draft,d.draft||{})}
+  applyTheme();
+  await detect();
+  const r=await api('me');
+  r.ok&&r.user?signedIn(r):renderAuth();
+  route();
+}
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
